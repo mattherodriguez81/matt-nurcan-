@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Rompecabezas POU 3x3</title>
+<style>
+  body { 
+    font-family: Arial; 
+    background: #f0f0f0; 
+    display: flex;
+    justify-content: center;
+    padding-top: 20px;
+  }
+
+  /* Contenedor principal: tablero + panel derecho */
+  #contenedor {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+  }
+
+  /* Tablero */
+  #tablero {
+    width: 300px; 
+    height: 300px;
+    background: #000;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .cuadro {
+    width: 100%;
+    height: 100%;
+    background: #ddd;
+    border-radius: 5px;
+  }
+
+  /* Panel derecho */
+  #panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+
+  button {
+    padding: 12px 20px;
+    background: #007bff;
+    border: none;
+    color: white;
+    font-size: 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    width: 150px;
+  }
+
+  #reiniciar {
+    background: #ff3b3b;
+  }
+
+  #mensaje {
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: bold;
+    width: 200px;
+    text-align: center;
+  }
+
+  /* Fichas ahora debajo de los botones */
+  #fichas {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    width: 330px;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .ficha {
+    width: 95px; 
+    height: 95px;
+    background-size: 300px 300px;
+    border-radius: 4px;
+    border: 1px solid #666;
+    cursor: grab;
+  }
+</style>
+</head>
+<body>
+
+<div id="contenedor">
+
+  <!-- TABLERO -->
+  <div>
+    <h2>Rompecabezas POU 3x3</h2>
+    <div id="tablero"></div>
+  </div>
+
+  <!-- PANEL DERECHO -->
+  <div id="panel">
+    <button id="enviar">ENVIAR</button>
+    <button id="reiniciar">REINICIAR</button>
+    <div id="mensaje"></div>
+    <div id="fichas"></div>
+  </div>
+
+</div>
+
+<script>
+const URL_IMG = "https://www2.minijuegosgratis.com/v3/games/thumbnails/204979_1.jpg";
+
+function crearRompecabezas() {
+
+    document.getElementById("tablero").innerHTML = "";
+    document.getElementById("fichas").innerHTML = "";
+    document.getElementById("mensaje").textContent = "";
+
+    const fichasArea = document.getElementById("fichas");
+    const tablero = document.getElementById("tablero");
+
+    // Crear cuadros vacíos
+    for (let i = 0; i < 9; i++) {
+        const cuadro = document.createElement("div");
+        cuadro.className = "cuadro";
+        cuadro.dataset.pos = i;
+
+        cuadro.addEventListener("dragover", (e) => e.preventDefault());
+
+        cuadro.addEventListener("drop", (e) => {
+            e.preventDefault();
+            const id = e.dataTransfer.getData("id");
+            const ficha = document.getElementById(id);
+
+            if (!cuadro.firstChild) {
+                cuadro.appendChild(ficha);
+            }
+        });
+
+        tablero.appendChild(cuadro);
+    }
+
+    // Crear fichas en desorden
+    let orden = [...Array(9).keys()].sort(() => Math.random() - 0.5);
+
+    orden.forEach(i => {
+        const fila = Math.floor(i / 3);
+        const col = i % 3;
+
+        const ficha = document.createElement("div");
+        ficha.className = "ficha";
+        ficha.id = "f" + i;
+
+        ficha.style.backgroundImage = `url('${URL_IMG}')`;
+        ficha.style.backgroundPosition = `-${col * 100}px -${fila * 100}px`;
+
+        ficha.draggable = true;
+
+        ficha.addEventListener("dragstart", (e) => {
+            e.dataTransfer.setData("id", ficha.id);
+            ficha.style.opacity = "0.5";
+        });
+
+        ficha.addEventListener("dragend", () => {
+            ficha.style.opacity = "1";
+        });
+
+        fichasArea.appendChild(ficha);
+    });
+}
+
+crearRompecabezas();
+
+document.getElementById("enviar").addEventListener("click", () => {
+    const cuadros = document.querySelectorAll(".cuadro");
+    let bien = true;
+
+    for (let i = 0; i < 9; i++) {
+        const cuadro = cuadros[i];
+
+        if (!cuadro.firstChild) { bien = false; break; }
+
+        const fichaId = parseInt(cuadro.firstChild.id.replace("f", ""));
+        if (fichaId !== i) { bien = false; break; }
+    }
+
+    const mensaje = document.getElementById("mensaje");
+    if (bien) {
+        mensaje.style.color = "green";
+        mensaje.textContent = "🎉 ¡FELICITACIONES, LO LOGRASTE! 🎉";
+    } else {
+        mensaje.style.color = "red";
+        mensaje.textContent = "❌ PERDISTE, INTÉNTALO DE NUEVO ❌";
+    }
+});
+
+document.getElementById("reiniciar").addEventListener("click", () => {
+    crearRompecabezas();
+});
+</script>
+
+</body>
+</html>
